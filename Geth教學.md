@@ -1,4 +1,4 @@
-為了利用Geth創造自己的私鍊，需要先下載 [Geth](https://geth.ethereum.org/downloads/) 和 [npm](https://nodejs.org/en/download/)
+為了利用Geth創造自己的私鏈，需要先下載 [Geth](https://geth.ethereum.org/downloads/) 和 [npm](https://nodejs.org/en/download/)
 記得找到自己對應的環境 
 * windos 
 * OS 
@@ -96,6 +96,49 @@ init 就是代表初始化，將 myChain.json 初始化到各個節點
 而在node2會有下列訊息<br>
 >INFO [09-12|17:56:00.025] Imported new chain segment               blocks=1  txs=0 mgas=0.000 elapsed=998.5µs  mgasps=0.000 number=25 hash=9fb6a4…84f7ea cache=0.00B
 
-這就代表已經成功的建置自己的私鍊了
+這就代表已經成功的建置自己的私鏈了
 
-建立之後看進行交易或是發佈智能合約都行，此篇教學就到這，若有其他疑問歡迎提出XD
+* ### 步驟六：佈署智能合約，運用Remix編輯Solidity
+謝智能合約前我們先用miner.stop()將node1的console停下來
+為了撰寫智能合約，我們藥用的Solidity的語言，這方面可以用[Remix編輯器](https://remix.ethereum.org)來寫Solidity
+這部分我們可以來看到另一篇有關智能合約[簡單交易](https://github.com/twilighthook/SolidityTutorial/wiki/%E4%BA%A4%E6%98%93%E7%9A%84%E4%BE%8B%E5%AD%90(transaction-sample))的教學
+
+看完之後我們來直接將他佈署在自己的私鏈上吧
+在Remix的Compiler點選Details，找到WEB3DEPLOY的選項
+WEB3就是佈署智能合約的一個套件，而web3j是用來在java端使用的，可在手機端運行
+web3js則是在javascript使用的，大多使用在網頁端
+
+並將其中所有的東西複製下來，大概長下面這樣
+>var transactionContract = web3.eth.contract([{"constant":false,"inputs":[{"name":"destination","type":"address"}],"name":"sendMoney","outputs":[],"payable":true,"stateMutability":"payable","type":"function"},{"anonymous":false,"inputs":[{"indexed":false,"name":"from","type":"address"},{"indexed":false,"name":"to","type":"address"},{"indexed":false,"name":"sendValue","type":"uint256"}],"name":"sendEvent","type":"event"}]);
+var transaction = transactionContract.new(
+   {
+     from: web3.eth.accounts[0], 
+     data: '0x608060405234801561001057600080fd5b506101a6806100206000396000f300608060405260043610610041576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff168063338ccd7814610046575b600080fd5b61007a600480360381019080803573ffffffffffffffffffffffffffffffffffffffff16906020019092919050505061007c565b005b343373ffffffffffffffffffffffffffffffffffffffff1631101515156100a257600080fd5b7fba648552599a04070a3dc2efdbbcd528b1c64d9a64d42a6e9ed719987ef90f90338234604051808473ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff1681526020018373ffffffffffffffffffffffffffffffffffffffff1673ffffffffffffffffffffffffffffffffffffffff168152602001828152602001935050505060405180910390a18073ffffffffffffffffffffffffffffffffffffffff166108fc349081150290604051600060405180830381858888f1935050505050505600a165627a7a72305820952c5b553fd688b84cb01945ae3ce9cf54e9fc3fff824a793f5c4807ed88edb20029', 
+     gas: '4700000'
+   }, function (e, contract){
+    console.log(e, contract);
+    if (typeof contract.address !== 'undefined') {
+         console.log('Contract mined! address: ' + contract.address + ' transactionHash: ' + contract.transactionHash);
+    }
+ })
+
+將他複製之後回到node1的console貼上，若沒有出現error就代表成功了
+接下來一個步驟就是再次執行miner.start()
+以node1為礦工的身分將合約打包至區塊上面
+
+打包完之後，輸入transactionContract，也就是你剛剛打包的合約名稱
+可以看到你的合約中有哪些的function可以使用，和一些基本資料(例如是打包在哪一個區塊和其位址等)<br>
+![contract](https://github.com/twilighthook/GethAndSolidity/blob/master/contract.jpg)<br>
+
+
+以上就是一個建立私鏈並佈署智能合約的基礎概念
+區塊鏈本身還有很多不同的共識機制
+硬分叉軟分叉之類很有趣的東西
+智能合約也有很多小訣竅
+例如fee和gas的關係
+要如何撰寫智能合約才能達到最小gas消耗
+很多的問題都很值得寫篇文章來敘述
+此篇只是眾多學問中的冰山一角
+不管看這篇的文章是誰
+希望都能讓我知道你看過XD
+這會是驅動我在這片領域持續前進的一大動力
